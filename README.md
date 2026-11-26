@@ -1,1 +1,1 @@
-# Implantaci-de-sistemes-operatius
+# Implantacio-de-sistemes-operatius
