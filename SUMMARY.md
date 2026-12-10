@@ -33,3 +33,4 @@
       * [Links](readme/bloque-3-configuracion-de-usuarios-discos-particiones-y-seguridad-en-entorno-grafico-windows/teoria/links.md)
     * [Actividad](readme/bloque-3-configuracion-de-usuarios-discos-particiones-y-seguridad-en-entorno-grafico-windows/actividad/README.md)
       * [Proyecto de copias de seguridad](readme/bloque-3-configuracion-de-usuarios-discos-particiones-y-seguridad-en-entorno-grafico-windows/actividad/proyecto-de-copias-de-seguridad.md)
+  * [10-12-26](readme/10-12-26.md)
