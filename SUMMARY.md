@@ -8,7 +8,6 @@
       * [Links](readme/bloque-1-reconocer-la-arquitectura-de-un-sistema-informatico/teoria/links.md)
     * [Actividad](readme/bloque-1-reconocer-la-arquitectura-de-un-sistema-informatico/actividad/README.md)
       * [M369A1 - Sistemas](readme/bloque-1-reconocer-la-arquitectura-de-un-sistema-informatico/actividad/m369a1-sistemas.md)
-      * [M369A2 - Actividad presencial conversión numérica](readme/bloque-1-reconocer-la-arquitectura-de-un-sistema-informatico/actividad/m369a2-actividad-presencial-conversion-numerica.md)
   * [Bloque 2: Aprender a usar con soltura Vbox, saber instalar varios SO y scripting de MSDOS](readme/bloque-2-aprender-a-usar-con-soltura-vbox-saber-instalar-varios-so-y-scripting-de-msdos/README.md)
     * [Teoria](readme/bloque-2-aprender-a-usar-con-soltura-vbox-saber-instalar-varios-so-y-scripting-de-msdos/teoria/README.md)
       * [M0369 Imp. Sistemas - Bloque 2 - Virtualización y comandos](readme/bloque-2-aprender-a-usar-con-soltura-vbox-saber-instalar-varios-so-y-scripting-de-msdos/teoria/m0369-imp.-sistemas-bloque-2-virtualizacion-y-comandos.md)
