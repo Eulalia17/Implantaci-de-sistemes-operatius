@@ -1,6 +1,112 @@
 # Proyecto de copias de seguridad
 
-## Proyecto de copias de seguridad
+## BLOQUE 1 — DISEÑO CONCEPTUAL
+
+### Objetivo del diseño
+
+Definir la arquitectura y las decisiones técnicas para disponer de un entorno Windows que permita organizar el almacenamiento, compartir proyectos entre usuarios y preparar una solución de copias de seguridad. Este bloque describe la planificación y el diseño lógico; no debe confundirse con las tareas que ya se han ejecutado y demostrado en el bloque de implantación.
+
+### Requisitos y alcance
+
+* Disponer de un servidor Windows Server 2022 para centralizar los datos y administrar los recursos compartidos.
+* Disponer de un equipo cliente Windows 10 para acceder a los recursos y validar los permisos desde otro equipo.
+* Preparar una máquina NAS con TrueNAS 13.0 como plataforma separada para el almacenamiento de copias.
+* Separar el almacenamiento del sistema operativo del almacenamiento de datos.
+* Mantener disponibilidad ante el fallo de un disco mediante un volumen reflejado.
+* Organizar los datos de trabajo en carpetas y controlar el acceso mediante usuarios, grupos y permisos.
+* Limitar el consumo de almacenamiento mediante cuotas NTFS.
+* Diseñar las copias de seguridad como una protección independiente del espejo de discos, con posibilidad de recuperar versiones anteriores.
+
+### Arquitectura lógica propuesta
+
+| Componente                          | Función dentro del diseño                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------------------- |
+| Servidor `BlancoFernandez-srv`      | Windows Server 2022; administra discos, carpetas, usuarios, grupos, permisos y cuotas.       |
+| Cliente `BlancoFernandez-cli`       | Windows 10; accede a los recursos compartidos y permite comprobar los permisos desde la red. |
+| NAS `BlancoFernandez-nas`           | TrueNAS 13.0; equipo separado previsto para almacenar copias de seguridad.                   |
+| Red interna `intnet`                | Red privada de laboratorio para la comunicación entre las máquinas.                          |
+| Adaptador puente del servidor y NAS | Conectividad adicional con la red externa del laboratorio.                                   |
+
+### Diseño de red
+
+La red interna del laboratorio utiliza el segmento 192.168.10.0/24. En la implantación se documentan las direcciones 192.168.10.10 para el servidor y 192.168.10.20 para el cliente. El servidor dispone además de una interfaz puente con dirección 192.168.1.44.
+
+```
+                   Red externa / LAN
+                         |
+                  Adaptador puente
+                         |
+              +----------------------+
+              | Servidor Windows     |
+              | BlancoFernandez-srv  |
+              | 192.168.1.44         |
+              | 192.168.10.10        |
+              +----------+-----------+
+                         |
+                  Red interna intnet
+                         |
+             +-----------+-----------+
+             |                       |
+     +-------+--------+      +-------+--------+
+     | Cliente Windows|      | NAS TrueNAS     |
+     | BlancoFernandez-cli    | BlancoFernandez-nas
+     | 192.168.10.20  |      | IP no indicada |
+     +----------------+      +----------------+
+```
+
+> La dirección IP de la NAS no aparece especificada en la documentación de esta entrega; debe asignarse y documentarse durante su configuración.
+
+### Diseño del almacenamiento
+
+| Recurso      | Diseño previsto           | Finalidad                                          |
+| ------------ | ------------------------- | -------------------------------------------------- |
+| Disco 0      | 50 GB, básico             | Sistema operativo Windows Server 2022.             |
+| Discos 1 y 2 | 20 GB cada uno, dinámicos | Volumen reflejado `Proyectos (E:)` en NTFS.        |
+| Disco 3      | 10 GB, básico             | Volumen simple `Shaders`, montado en `C:\Shaders`. |
+| NAS          | Almacenamiento separado   | Destino previsto para las copias de seguridad.     |
+
+El espejo mejora la disponibilidad ante el fallo físico de uno de los discos, pero no sustituye una copia de seguridad: una eliminación accidental, corrupción o infección puede replicarse en ambos discos.
+
+### Diseño de usuarios, grupos y permisos
+
+Se definen dos perfiles de acceso para la carpeta compartida `E:\Proyectos\Animación`:
+
+| Grupo      | Usuario | Permisos previstos                                         |
+| ---------- | ------- | ---------------------------------------------------------- |
+| animadores | anim1   | Cambiar/Leer en el recurso compartido y Modificar en NTFS. |
+| dirección  | dir1    | Leer en el recurso compartido y Leer y ejecutar en NTFS.   |
+
+Al acceder por red se aplican los permisos del recurso compartido y los permisos NTFS; prevalece la combinación más restrictiva.
+
+### Diseño de cuotas
+
+Se establece como política de almacenamiento una cuota de 5 GB por usuario, con aviso al alcanzar 4 GB. El objetivo es advertir antes de llegar al límite y evitar que un usuario consuma más espacio del asignado.
+
+### Diseño conceptual de las copias de seguridad
+
+La NAS se plantea como destino separado del servidor para mantener copias independientes del volumen reflejado. La política debe concretarse en la siguiente fase de configuración:
+
+1. Identificar las carpetas y datos que se deben proteger, empezando por `E:\Proyectos\Animación`.
+2. Definir una programación de copias periódicas y una retención de varias versiones.
+3. Almacenar las copias en la NAS, separadas de los discos que contienen los datos originales.
+4. Restringir el acceso al repositorio de copias a las cuentas administrativas necesarias.
+5. Registrar fecha, resultado y posibles errores de cada ejecución.
+6. Realizar una prueba de restauración para verificar que los datos pueden recuperarse.
+
+> **Estado:** la documentación de esta entrega acredita la preparación de la máquina NAS, pero no muestra todavía la configuración de tareas, programación ni restauración de copias. Esos pasos deberán documentarse cuando se implanten.
+
+### Resultado esperado del diseño
+
+* Arquitectura de laboratorio definida con servidor, cliente y NAS.
+* Almacenamiento del sistema separado del almacenamiento de datos.
+* Volumen reflejado para los proyectos y volumen simple montado para Shaders.
+* Acceso a los recursos organizado mediante grupos y permisos.
+* Cuotas para controlar el consumo.
+* NAS prevista como destino externo para copias, con programación, retención y pruebas de restauración pendientes de concretar.
+
+***
+
+## BLOQUE 2 — IMPLANTACIÓN
 
 ## Actividad 1 — Entrega 1: Diseño y almacenamiento (10 puntos)
 
