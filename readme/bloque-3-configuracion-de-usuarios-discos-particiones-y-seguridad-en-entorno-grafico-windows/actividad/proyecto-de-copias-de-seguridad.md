@@ -1,112 +1,6 @@
 # Proyecto de copias de seguridad
 
-## BLOQUE 1 — DISEÑO CONCEPTUAL
-
-### Objetivo del diseño
-
-Definir la arquitectura y las decisiones técnicas para disponer de un entorno Windows que permita organizar el almacenamiento, compartir proyectos entre usuarios y preparar una solución de copias de seguridad. Este bloque describe la planificación y el diseño lógico; no debe confundirse con las tareas que ya se han ejecutado y demostrado en el bloque de implantación.
-
-### Requisitos y alcance
-
-* Disponer de un servidor Windows Server 2022 para centralizar los datos y administrar los recursos compartidos.
-* Disponer de un equipo cliente Windows 10 para acceder a los recursos y validar los permisos desde otro equipo.
-* Preparar una máquina NAS con TrueNAS 13.0 como plataforma separada para el almacenamiento de copias.
-* Separar el almacenamiento del sistema operativo del almacenamiento de datos.
-* Mantener disponibilidad ante el fallo de un disco mediante un volumen reflejado.
-* Organizar los datos de trabajo en carpetas y controlar el acceso mediante usuarios, grupos y permisos.
-* Limitar el consumo de almacenamiento mediante cuotas NTFS.
-* Diseñar las copias de seguridad como una protección independiente del espejo de discos, con posibilidad de recuperar versiones anteriores.
-
-### Arquitectura lógica propuesta
-
-| Componente                          | Función dentro del diseño                                                                    |
-| ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| Servidor `BlancoFernandez-srv`      | Windows Server 2022; administra discos, carpetas, usuarios, grupos, permisos y cuotas.       |
-| Cliente `BlancoFernandez-cli`       | Windows 10; accede a los recursos compartidos y permite comprobar los permisos desde la red. |
-| NAS `BlancoFernandez-nas`           | TrueNAS 13.0; equipo separado previsto para almacenar copias de seguridad.                   |
-| Red interna `intnet`                | Red privada de laboratorio para la comunicación entre las máquinas.                          |
-| Adaptador puente del servidor y NAS | Conectividad adicional con la red externa del laboratorio.                                   |
-
-### Diseño de red
-
-La red interna del laboratorio utiliza el segmento 192.168.10.0/24. En la implantación se documentan las direcciones 192.168.10.10 para el servidor y 192.168.10.20 para el cliente. El servidor dispone además de una interfaz puente con dirección 192.168.1.44.
-
-```
-                   Red externa / LAN
-                         |
-                  Adaptador puente
-                         |
-              +----------------------+
-              | Servidor Windows     |
-              | BlancoFernandez-srv  |
-              | 192.168.1.44         |
-              | 192.168.10.10        |
-              +----------+-----------+
-                         |
-                  Red interna intnet
-                         |
-             +-----------+-----------+
-             |                       |
-     +-------+--------+      +-------+--------+
-     | Cliente Windows|      | NAS TrueNAS     |
-     | BlancoFernandez-cli    | BlancoFernandez-nas
-     | 192.168.10.20  |      | IP no indicada |
-     +----------------+      +----------------+
-```
-
-> La dirección IP de la NAS no aparece especificada en la documentación de esta entrega; debe asignarse y documentarse durante su configuración.
-
-### Diseño del almacenamiento
-
-| Recurso      | Diseño previsto           | Finalidad                                          |
-| ------------ | ------------------------- | -------------------------------------------------- |
-| Disco 0      | 50 GB, básico             | Sistema operativo Windows Server 2022.             |
-| Discos 1 y 2 | 20 GB cada uno, dinámicos | Volumen reflejado `Proyectos (E:)` en NTFS.        |
-| Disco 3      | 10 GB, básico             | Volumen simple `Shaders`, montado en `C:\Shaders`. |
-| NAS          | Almacenamiento separado   | Destino previsto para las copias de seguridad.     |
-
-El espejo mejora la disponibilidad ante el fallo físico de uno de los discos, pero no sustituye una copia de seguridad: una eliminación accidental, corrupción o infección puede replicarse en ambos discos.
-
-### Diseño de usuarios, grupos y permisos
-
-Se definen dos perfiles de acceso para la carpeta compartida `E:\Proyectos\Animación`:
-
-| Grupo      | Usuario | Permisos previstos                                         |
-| ---------- | ------- | ---------------------------------------------------------- |
-| animadores | anim1   | Cambiar/Leer en el recurso compartido y Modificar en NTFS. |
-| dirección  | dir1    | Leer en el recurso compartido y Leer y ejecutar en NTFS.   |
-
-Al acceder por red se aplican los permisos del recurso compartido y los permisos NTFS; prevalece la combinación más restrictiva.
-
-### Diseño de cuotas
-
-Se establece como política de almacenamiento una cuota de 5 GB por usuario, con aviso al alcanzar 4 GB. El objetivo es advertir antes de llegar al límite y evitar que un usuario consuma más espacio del asignado.
-
-### Diseño conceptual de las copias de seguridad
-
-La NAS se plantea como destino separado del servidor para mantener copias independientes del volumen reflejado. La política debe concretarse en la siguiente fase de configuración:
-
-1. Identificar las carpetas y datos que se deben proteger, empezando por `E:\Proyectos\Animación`.
-2. Definir una programación de copias periódicas y una retención de varias versiones.
-3. Almacenar las copias en la NAS, separadas de los discos que contienen los datos originales.
-4. Restringir el acceso al repositorio de copias a las cuentas administrativas necesarias.
-5. Registrar fecha, resultado y posibles errores de cada ejecución.
-6. Realizar una prueba de restauración para verificar que los datos pueden recuperarse.
-
-> **Estado:** la documentación de esta entrega acredita la preparación de la máquina NAS, pero no muestra todavía la configuración de tareas, programación ni restauración de copias. Esos pasos deberán documentarse cuando se implanten.
-
-### Resultado esperado del diseño
-
-* Arquitectura de laboratorio definida con servidor, cliente y NAS.
-* Almacenamiento del sistema separado del almacenamiento de datos.
-* Volumen reflejado para los proyectos y volumen simple montado para Shaders.
-* Acceso a los recursos organizado mediante grupos y permisos.
-* Cuotas para controlar el consumo.
-* NAS prevista como destino externo para copias, con programación, retención y pruebas de restauración pendientes de concretar.
-
-***
-
-## BLOQUE 2 — IMPLANTACIÓN
+## BLOQUE 1 — IMPLANTACIÓN
 
 ## Actividad 1 — Entrega 1: Diseño y almacenamiento (10 puntos)
 
@@ -175,13 +69,20 @@ ipconfig
 
 #### Capturas y evidencias
 
-* **Página 1, Cap. 1:** máquina virtual del servidor `BlancoFernandez-srv`, Windows Server 2022, en estado guardado.
-* **Página 1, Cap. 2:** configuración del servidor: 4096 MB de RAM, disco de 50 GB, ISO de Windows Server 2022 y dos adaptadores de red.
-* **Página 1, Cap. 3:** máquina cliente `BlancoFernandez-cli`, Windows 10, apagada.
-* **Página 2, Cap. 4:** configuración del cliente: 4096 MB de RAM, disco de 50 GB, ISO de Windows 10 22H2 y red interna `intnet`.
-* **Página 2, Cap. 5:** máquina NAS `BlancoFernandez-nas`, apagada.
-* **Página 3, Cap. 6:** configuración de la NAS con FreeBSD de 64 bits, 4096 MB de RAM, disco de 2 GB, ISO de TrueNAS 13.0 y dos adaptadores de red.
-* **Página 3, Cap. 7:** consola del servidor con el nombre del equipo, fecha y resultado de `ipconfig`. Esta evidencia permite identificar el hostname y la fecha de la comprobación.
+* **Página 1, Cap. 1:** máquina virtual del servidor `BlancoFernandez-srv`, Windows Server 2022, en estado guardado.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 1, Cap. 2:** configuración del servidor: 4096 MB de RAM, disco de 50 GB, ISO de Windows Server 2022 y dos adaptadores de red.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 1, Cap. 3:** máquina cliente `BlancoFernandez-cli`, Windows 10, apagada.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 2, Cap. 4:** configuración del cliente: 4096 MB de RAM, disco de 50 GB, ISO de Windows 10 22H2 y red interna `intnet`.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 2, Cap. 5:** máquina NAS `BlancoFernandez-nas`, apagada.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 3, Cap. 6:** configuración de la NAS con FreeBSD de 64 bits, 4096 MB de RAM, disco de 2 GB, ISO de TrueNAS 13.0 y dos adaptadores de red.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 3, Cap. 7:** consola del servidor con el nombre del equipo, fecha y resultado de `ipconfig`. Esta evidencia permite identificar el hostname y la fecha de la comprobación.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
 
 #### Resultado obtenido
 
@@ -220,10 +121,14 @@ Añadir los discos virtuales necesarios para el almacenamiento, distinguir el di
 
 #### Capturas y evidencias
 
-* **Página 4, Cap. 8:** almacenamiento del servidor; disco del sistema de 50 GB en SATA 0 y los tres discos de datos añadidos.
-* **Página 4, Cap. 9:** primer disco de datos de 20 GB conectado a SATA 1.
-* **Página 5, Cap. 10:** segundo disco de datos de 20 GB conectado a SATA 2.
-* **Página 5, Cap. 11:** tercer disco de 10 GB conectado a SATA 3.
+* **Página 4, Cap. 8:** almacenamiento del servidor; disco del sistema de 50 GB en SATA 0 y los tres discos de datos añadidos.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 4, Cap. 9:** primer disco de datos de 20 GB conectado a SATA 1.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 5, Cap. 10:** segundo disco de datos de 20 GB conectado a SATA 2.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 5, Cap. 11:** tercer disco de 10 GB conectado a SATA 3.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
 
 #### Resultado obtenido
 
@@ -263,8 +168,10 @@ date /t
 
 #### Capturas y evidencias
 
-* **Página 6, Cap. 12:** Administración de discos muestra el volumen reflejado `Proyectos (E:)`, de 15 GB, NTFS y estado correcto (_Healthy_). En cada disco quedan 4,98 GB sin asignar. En la parte superior se ve el hostname del servidor y la fecha.
-* **Página 7, Cap. 13:** vista general de Administración de discos: Disco 0 básico con el sistema; discos 1 y 2 dinámicos con el espejo E:; Disco 3 básico con el volumen Shaders.
+* **Página 6, Cap. 12:** Administración de discos muestra el volumen reflejado `Proyectos (E:)`, de 15 GB, NTFS y estado correcto (_Healthy_). En cada disco quedan 4,98 GB sin asignar. En la parte superior se ve el hostname del servidor y la fecha.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 7, Cap. 13:** vista general de Administración de discos: Disco 0 básico con el sistema; discos 1 y 2 dinámicos con el espejo E:; Disco 3 básico con el volumen Shaders.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
 
 #### Resultado obtenido
 
@@ -307,12 +214,18 @@ date /t
 
 #### Capturas y evidencias
 
-* **Página 8, Cap. 14:** Disco 3 básico con volumen `Shaders`, de 9,98 GB en NTFS y sin letra de unidad.
-* **Página 9, Cap. 15:** ventana de cambio de letra y rutas; la única ruta asignada es `C:\Shaders`.
-* **Página 9, Cap. 16:** captura directa de la misma ventana, donde se distingue la ruta `C:\Shaders`.
-* **Página 10, Cap. 17:** Explorador de archivos; la carpeta Shaders aparece con un icono diferente porque es un punto de montaje.
-* **Página 11, Cap. 18:** carpeta Shaders seleccionada y tamaño del volumen montado.
-* **Página 11, Cap. 19:** acceso a `C:\Shaders` y creación del archivo de texto `hola`.
+* **Página 8, Cap. 14:** Disco 3 básico con volumen `Shaders`, de 9,98 GB en NTFS y sin letra de unidad.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 9, Cap. 15:** ventana de cambio de letra y rutas; la única ruta asignada es `C:\Shaders`.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 9, Cap. 16:** captura directa de la misma ventana, donde se distingue la ruta `C:\Shaders`.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 10, Cap. 17:** Explorador de archivos; la carpeta Shaders aparece con un icono diferente porque es un punto de montaje.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 11, Cap. 18:** carpeta Shaders seleccionada y tamaño del volumen montado.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 11, Cap. 19:** acceso a `C:\Shaders` y creación del archivo de texto `hola`.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
 
 #### Resultado obtenido
 
@@ -409,31 +322,56 @@ net use
 
 #### Capturas y evidencias
 
-* **Página 12, Cap. 20:** comprobación conjunta del hostname, la fecha, la carpeta Animación y los miembros de los grupos: anim1 pertenece a animadores y dir1 a dirección.
-* **Página 12, Cap. 21:** comprobación individual de los grupos con `net localgroup`.
-* **Página 13, Cap. 22:** permisos del recurso compartido: animadores tiene Cambiar y Leer.
-* **Página 13, Cap. 23:** permisos del recurso compartido: dirección tiene Leer.
-* **Página 14, Cap. 24:** comprobación de permisos desde Administración de equipos para animadores.
-* **Página 14, Cap. 25:** comprobación desde Administración de equipos para dirección.
-* **Página 15, Cap. 26:** resultado de `net share Animación`, con la ruta `E:\Proyectos\Animación` y permisos CHANGE para animadores y READ para dirección.
-* **Página 15, Cap. 27:** pestaña Seguridad; animadores tiene Modificar.
-* **Página 16, Cap. 28:** dirección tiene Leer y ejecutar, listar contenido y Leer, sin Modificar ni Escribir.
-* **Página 16, Cap. 29:** permisos avanzados; herencia desactivada y lista de grupos y permisos.
-* **Página 17, Cap. 30:** CMD como anim1; `whoami` confirma la identidad y `dir` muestra el archivo creado.
-* **Página 17, Cap. 31:** prueba como dir1; aparece _Access is denied_ al intentar crear un archivo, aunque puede listar la carpeta.
-* **Página 18, Cap. 32:** desde el cliente (192.168.10.20), ping correcto al servidor y limpieza de conexiones con `net use * /delete`.
-* **Página 19, Cap. 33:** solicitud de credenciales al acceder al recurso compartido.
-* **Página 20, Cap. 34:** conexión con dir1; puede listar, pero al crear un archivo recibe Acceso denegado.
-* **Página 20, Cap. 35:** desde el Explorador aparece el aviso de que se necesitan permisos para modificar la carpeta.
-* **Página 21, Cap. 36:** repetición de la prueba con dir1 y cierre de la conexión con `net use * /delete`.
-* **Página 22, Cap. 37:** usuario anim1 creado en el cliente con el mismo nombre que en el servidor.
-* **Página 23, Cap. 38:** propiedades de anim1 en el cliente; contraseña configurada para que no expire.
-* **Página 24, Cap. 39:** creación del usuario dir1 en el cliente.
-* **Página 24, Cap. 40:** lista de usuarios del cliente donde aparecen anim1 y dir1.
-* **Página 25, Cap. 41:** acceso desde el cliente a `\\192.168.10.10\Animación`; se ven los archivos de prueba.
-* **Página 26, Cap. 42:** apertura del archivo `prueba_animadores`, que contiene el texto «Prueba correcta».
-* **Página 26, Cap. 43:** apertura del archivo `prueba_cliente_anim1`, creado desde el cliente.
-* **Página 27, Cap. 44:** escritura de «hola» en el archivo; en la captura todavía aparece pendiente de guardar.
+* **Página 12, Cap. 20:** comprobación conjunta del hostname, la fecha, la carpeta Animación y los miembros de los grupos: anim1 pertenece a animadores y dir1 a dirección.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 12, Cap. 21:** comprobación individual de los grupos con `net localgroup`.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 13, Cap. 22:** permisos del recurso compartido: animadores tiene Cambiar y Leer.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 13, Cap. 23:** permisos del recurso compartido: dirección tiene Leer.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 14, Cap. 24:** comprobación de permisos desde Administración de equipos para animadores.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 14, Cap. 25:** comprobación desde Administración de equipos para dirección.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 15, Cap. 26:** resultado de `net share Animación`, con la ruta `E:\Proyectos\Animación` y permisos CHANGE para animadores y READ para dirección.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 15, Cap. 27:** pestaña Seguridad; animadores tiene Modificar.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 16, Cap. 28:** dirección tiene Leer y ejecutar, listar contenido y Leer, sin Modificar ni Escribir.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 16, Cap. 29:** permisos avanzados; herencia desactivada y lista de grupos y permisos.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 17, Cap. 30:** CMD como anim1; `whoami` confirma la identidad y `dir` muestra el archivo creado.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 17, Cap. 31:** prueba como dir1; aparece _Access is denied_ al intentar crear un archivo, aunque puede listar la carpeta.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 18, Cap. 32:** desde el cliente (192.168.10.20), ping correcto al servidor y limpieza de conexiones con `net use * /delete`.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 19, Cap. 33:** solicitud de credenciales al acceder al recurso compartido.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 20, Cap. 34:** conexión con dir1; puede listar, pero al crear un archivo recibe Acceso denegado.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 20, Cap. 35:** desde el Explorador aparece el aviso de que se necesitan permisos para modificar la carpeta.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 21, Cap. 36:** repetición de la prueba con dir1 y cierre de la conexión con `net use * /delete`.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 22, Cap. 37:** usuario anim1 creado en el cliente con el mismo nombre que en el servidor.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 23, Cap. 38:** propiedades de anim1 en el cliente; contraseña configurada para que no expire.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 24, Cap. 39:** creación del usuario dir1 en el cliente.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 24, Cap. 40:** lista de usuarios del cliente donde aparecen anim1 y dir1.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 25, Cap. 41:** acceso desde el cliente a `\\192.168.10.10\Animación`; se ven los archivos de prueba.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 26, Cap. 42:** apertura del archivo `prueba_animadores`, que contiene el texto «Prueba correcta».\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 26, Cap. 43:** apertura del archivo `prueba_cliente_anim1`, creado desde el cliente.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 27, Cap. 44:** escritura de «hola» en el archivo; en la captura todavía aparece pendiente de guardar.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
 
 #### Resultado obtenido
 
@@ -500,15 +438,24 @@ robocopy
 
 #### Capturas y evidencias
 
-* **Página 28, Cap. 45:** propiedades de E:, pestaña Cuota; administración activada, denegación al superar el límite y valores de 5 GB con aviso a 4 GB.
-* **Página 28, Cap. 46:** entrada de cuota específica para anim1, con límite de 5 GB y aviso a 4 GB.
-* **Página 29, Cap. 47:** entrada de anim1 en estado correcto, con un consumo inicial de 2 KB.
-* **Página 29, Cap. 48:** creación de archivos de prueba de 2,5 GB y 2 GB con fsutil y primeros intentos de copia.
-* **Página 30, Cap. 49:** resultado de robocopy: se copia el archivo de 2,5 GB que faltaba y se omite el otro, sin errores en esa ejecución.
-* **Página 30, Cap. 50:** en el servidor, anim1 ocupa 4,5 GB de los 5 GB (90 %) y el estado cambia a advertencia por haber superado los 4 GB.
-* **Página 31, Cap. 51:** intento de copiar un archivo adicional de 1,5 GB; aparece ERROR 112, espacio en disco insuficiente.
-* **Página 31, Cap. 52:** tras el intento, anim1 sigue ocupando 4,5 GB; el archivo de 1,5 GB no se ha copiado.
-* **Página 32, Cap. 53:** tras retirar los archivos de prueba, anim1 vuelve a ocupar 2 KB.
+* **Página 28, Cap. 45:** propiedades de E:, pestaña Cuota; administración activada, denegación al superar el límite y valores de 5 GB con aviso a 4 GB.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 28, Cap. 46:** entrada de cuota específica para anim1, con límite de 5 GB y aviso a 4 GB.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 29, Cap. 47:** entrada de anim1 en estado correcto, con un consumo inicial de 2 KB.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 29, Cap. 48:** creación de archivos de prueba de 2,5 GB y 2 GB con fsutil y primeros intentos de copia.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 30, Cap. 49:** resultado de robocopy: se copia el archivo de 2,5 GB que faltaba y se omite el otro, sin errores en esa ejecución.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 30, Cap. 50:** en el servidor, anim1 ocupa 4,5 GB de los 5 GB (90 %) y el estado cambia a advertencia por haber superado los 4 GB.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 31, Cap. 51:** intento de copiar un archivo adicional de 1,5 GB; aparece ERROR 112, espacio en disco insuficiente.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 31, Cap. 52:** tras el intento, anim1 sigue ocupando 4,5 GB; el archivo de 1,5 GB no se ha copiado.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
+* **Página 32, Cap. 53:** tras retirar los archivos de prueba, anim1 vuelve a ocupar 2 KB.\
+  **\[COMENTARIO: insertar aquí esta captura.]**
 
 #### Resultado obtenido
 
@@ -580,3 +527,113 @@ date /t
 ```
 
 A continuación, realiza la operación o muestra la ventana de configuración correspondiente. No se debe inventar una fecha: debe aparecer la fecha real del momento en que se tome cada captura.
+
+***
+
+## BLOQUE 2 — DISEÑO CONCEPTUAL
+
+### Objetivo del diseño
+
+Definir la arquitectura y las decisiones técnicas para disponer de un entorno Windows que permita organizar el almacenamiento, compartir proyectos entre usuarios y preparar una solución de copias de seguridad. Este bloque describe la planificación y el diseño lógico; no debe confundirse con las tareas que ya se han ejecutado y demostrado en el bloque de implantación.
+
+### Requisitos y alcance
+
+* Disponer de un servidor Windows Server 2022 para centralizar los datos y administrar los recursos compartidos.
+* Disponer de un equipo cliente Windows 10 para acceder a los recursos y validar los permisos desde otro equipo.
+* Preparar una máquina NAS con TrueNAS 13.0 como plataforma separada para el almacenamiento de copias.
+* Separar el almacenamiento del sistema operativo del almacenamiento de datos.
+* Mantener disponibilidad ante el fallo de un disco mediante un volumen reflejado.
+* Organizar los datos de trabajo en carpetas y controlar el acceso mediante usuarios, grupos y permisos.
+* Limitar el consumo de almacenamiento mediante cuotas NTFS.
+* Diseñar las copias de seguridad como una protección independiente del espejo de discos, con posibilidad de recuperar versiones anteriores.
+
+### Arquitectura lógica propuesta
+
+| Componente                          | Función dentro del diseño                                                                    |
+| ----------------------------------- | -------------------------------------------------------------------------------------------- |
+| Servidor `BlancoFernandez-srv`      | Windows Server 2022; administra discos, carpetas, usuarios, grupos, permisos y cuotas.       |
+| Cliente `BlancoFernandez-cli`       | Windows 10; accede a los recursos compartidos y permite comprobar los permisos desde la red. |
+| NAS `BlancoFernandez-nas`           | TrueNAS 13.0; equipo separado previsto para almacenar copias de seguridad.                   |
+| Red interna `intnet`                | Red privada de laboratorio para la comunicación entre las máquinas.                          |
+| Adaptador puente del servidor y NAS | Conectividad adicional con la red externa del laboratorio.                                   |
+
+### Diseño de red
+
+La red interna del laboratorio utiliza el segmento 192.168.10.0/24. En la implantación se documentan las direcciones 192.168.10.10 para el servidor y 192.168.10.20 para el cliente. El servidor dispone además de una interfaz puente con dirección 192.168.1.44.
+
+```
+                   Red externa / LAN
+                         |
+                  Adaptador puente
+                         |
+              +----------------------+
+              | Servidor Windows     |
+              | BlancoFernandez-srv  |
+              | 192.168.1.44         |
+              | 192.168.10.10        |
+              +----------+-----------+
+                         |
+                  Red interna intnet
+                         |
+             +-----------+-----------+
+             |                       |
+     +-------+--------+      +-------+--------+
+     | Cliente Windows|      | NAS TrueNAS     |
+     | BlancoFernandez-cli    | BlancoFernandez-nas
+     | 192.168.10.20  |      | IP no indicada |
+     +----------------+      +----------------+
+```
+
+> La dirección IP de la NAS no aparece especificada en la documentación de esta entrega; debe asignarse y documentarse durante su configuración.
+
+### Diseño del almacenamiento
+
+| Recurso      | Diseño previsto           | Finalidad                                          |
+| ------------ | ------------------------- | -------------------------------------------------- |
+| Disco 0      | 50 GB, básico             | Sistema operativo Windows Server 2022.             |
+| Discos 1 y 2 | 20 GB cada uno, dinámicos | Volumen reflejado `Proyectos (E:)` en NTFS.        |
+| Disco 3      | 10 GB, básico             | Volumen simple `Shaders`, montado en `C:\Shaders`. |
+| NAS          | Almacenamiento separado   | Destino previsto para las copias de seguridad.     |
+
+El espejo mejora la disponibilidad ante el fallo físico de uno de los discos, pero no sustituye una copia de seguridad: una eliminación accidental, corrupción o infección puede replicarse en ambos discos.
+
+### Diseño de usuarios, grupos y permisos
+
+Se definen dos perfiles de acceso para la carpeta compartida `E:\Proyectos\Animación`:
+
+| Grupo      | Usuario | Permisos previstos                                         |
+| ---------- | ------- | ---------------------------------------------------------- |
+| animadores | anim1   | Cambiar/Leer en el recurso compartido y Modificar en NTFS. |
+| dirección  | dir1    | Leer en el recurso compartido y Leer y ejecutar en NTFS.   |
+
+Al acceder por red se aplican los permisos del recurso compartido y los permisos NTFS; prevalece la combinación más restrictiva.
+
+### Diseño de cuotas
+
+Se establece como política de almacenamiento una cuota de 5 GB por usuario, con aviso al alcanzar 4 GB. El objetivo es advertir antes de llegar al límite y evitar que un usuario consuma más espacio del asignado.
+
+### Diseño conceptual de las copias de seguridad
+
+**\[COMENTARIO: insertar aquí el esquema gráfico del servidor, el cliente y la NAS, indicando discos, particiones, volúmenes, tamaños, puntos de montaje y sistemas de ficheros.]**
+
+La NAS se plantea como destino separado del servidor para mantener copias independientes del volumen reflejado. La política debe concretarse en la siguiente fase de configuración:
+
+1. Identificar las carpetas y datos que se deben proteger, empezando por `E:\Proyectos\Animación`.
+2. Definir una programación de copias periódicas y una retención de varias versiones.
+3. Almacenar las copias en la NAS, separadas de los discos que contienen los datos originales.
+4. Restringir el acceso al repositorio de copias a las cuentas administrativas necesarias.
+5. Registrar fecha, resultado y posibles errores de cada ejecución.
+6. Realizar una prueba de restauración para verificar que los datos pueden recuperarse.
+
+> **Estado:** la documentación de esta entrega acredita la preparación de la máquina NAS, pero no muestra todavía la configuración de tareas, programación ni restauración de copias. Esos pasos deberán documentarse cuando se implanten.
+
+### Resultado esperado del diseño
+
+* Arquitectura de laboratorio definida con servidor, cliente y NAS.
+* Almacenamiento del sistema separado del almacenamiento de datos.
+* Volumen reflejado para los proyectos y volumen simple montado para Shaders.
+* Acceso a los recursos organizado mediante grupos y permisos.
+* Cuotas para controlar el consumo.
+* NAS prevista como destino externo para copias, con programación, retención y pruebas de restauración pendientes de concretar.
+
+***
