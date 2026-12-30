@@ -1,7 +1,5 @@
 # Proyecto de copias de seguridad
 
-## BLOQUE 1 — IMPLANTACIÓN
-
 ## Actividad 1 — Entrega 1: Diseño y almacenamiento (10 puntos)
 
 **Documento de referencia:** M369A6.1 · Diseño y almacenamiento\
@@ -9,11 +7,25 @@
 **Entorno principal:** Windows Server 2022 en VirtualBox\
 **Máquinas de la práctica:** servidor, cliente Windows 10 y máquina NAS preparada con TrueNAS 13.0.
 
-> **Criterio de presentación de cada apartado:** se indica el objetivo, los pasos realizados y los comandos utilizados, las capturas que sirven como evidencia (con hostname y fecha cuando aparecen en el documento), el resultado obtenido y los errores encontrados junto con su solución. Las referencias a páginas corresponden al PDF original de 33 páginas. Inserta las capturas originales en los lugares señalados.
+<figure><img src="../../../.gitbook/assets/image (2).png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/image (3).png" alt=""><figcaption></figcaption></figure>
+
+NEXUS Studio: necesita mejorar su infraestructura informática porque su servidor actual no tiene redundancia, cuotas ni copias de seguridad.
+
+Para solucionarlo, debemos crear tres máquinas virtuales:
+
+* **Servidor:** Windows Server 2022.
+* **Cliente:** Windows 10 Pro.
+* **NAS:** TrueNAS SCALE con 8 GB de RAM.
+
+Cada máquina tendrá los discos indicados en la tabla de la práctica. Las tres deben estar conectadas a una red interna, con IP estática y resolución de nombres. Además, hay que habilitar ICMP en el firewall del servidor para comprobar la conectividad.
 
 ***
 
-### 0. Preparación del entorno
+## Bloque 1 — Implantación
+
+### 1.0 — Preparación del entorno
 
 #### Objetivo
 
@@ -69,20 +81,45 @@ ipconfig
 
 #### Capturas y evidencias
 
-* **Página 1, Cap. 1:** máquina virtual del servidor `BlancoFernandez-srv`, Windows Server 2022, en estado guardado.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 1, Cap. 2:** configuración del servidor: 4096 MB de RAM, disco de 50 GB, ISO de Windows Server 2022 y dos adaptadores de red.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 1, Cap. 3:** máquina cliente `BlancoFernandez-cli`, Windows 10, apagada.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 2, Cap. 4:** configuración del cliente: 4096 MB de RAM, disco de 50 GB, ISO de Windows 10 22H2 y red interna `intnet`.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 2, Cap. 5:** máquina NAS `BlancoFernandez-nas`, apagada.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 3, Cap. 6:** configuración de la NAS con FreeBSD de 64 bits, 4096 MB de RAM, disco de 2 GB, ISO de TrueNAS 13.0 y dos adaptadores de red.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 3, Cap. 7:** consola del servidor con el nombre del equipo, fecha y resultado de `ipconfig`. Esta evidencia permite identificar el hostname y la fecha de la comprobación.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
+**Cap 1:** Esta es la máquina del servidor en VirtualBox. La he llamado BlancoFernandez-srv y lleva Windows Server 2022. En el momento de la captura tenía el estado guardado.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.17.28.jpeg" alt="" height="45" width="600">
+
+
+
+Cap 2:Aquí se ve la configuración del servidor: 4096 MB de RAM, un disco de 50 GB para el sistema, la ISO de Windows Server 2022 y dos adaptadores de red. El primero está en red interna (intnet) para hablar con las otras máquinas y el segundo en adaptador puente. En este momento todavía no había añadido los discos de datos.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.19.10.jpeg" alt="" height="375" width="600">
+
+
+
+Cap 3: Esta es la máquina cliente, BlancoFernandez-cli, con Windows 10. Aparece apagada.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.21.20.jpeg" alt="" height="45" width="600">
+
+
+
+Cap. 4:  En la configuración del cliente le he puesto 4096 MB de RAM, un disco de 50 GB y la ISO de Windows 10 22H2 en español. Solo tiene un adaptador, en la red interna intnet, que es la misma del servidor.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.22.14.jpeg" alt="" height="388" width="600">
+
+
+
+Cap 5: Esta es la tercera máquina, BlancoFernandez-nas, que de momento está apagada.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.23.19.jpeg" alt="" height="39" width="600">
+
+
+
+Cap 6: La máquina NAS está configurada como FreeBSD de 64 bits, con 4096 MB de RAM, un disco de 2 GB para instalar el sistema y la ISO de TrueNAS 13.0. También tiene un adaptador en red interna y otro en puente.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.24.19.jpeg" alt="" height="396" width="600">
+
+
+
+Cap 7: Antes de seguir he comprobado el nombre del equipo, la fecha y la red con hostname, date /t e ipconfig. El servidor tiene la IP 192.168.10.10 en la red interna y la 192.168.1.44 en el adaptador puente.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.24.57.jpeg" alt="" height="370" width="600">
 
 #### Resultado obtenido
 
@@ -94,7 +131,7 @@ En esta fase no se documentan errores de configuración. Se comprobó la identif
 
 ***
 
-### A1. Discos y conversión a dinámicos
+### 1.1 — Discos y conversión a dinámicos
 
 #### Objetivo
 
@@ -121,14 +158,29 @@ Añadir los discos virtuales necesarios para el almacenamiento, distinguir el di
 
 #### Capturas y evidencias
 
-* **Página 4, Cap. 8:** almacenamiento del servidor; disco del sistema de 50 GB en SATA 0 y los tres discos de datos añadidos.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 4, Cap. 9:** primer disco de datos de 20 GB conectado a SATA 1.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 5, Cap. 10:** segundo disco de datos de 20 GB conectado a SATA 2.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 5, Cap. 11:** tercer disco de 10 GB conectado a SATA 3.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
+Cap 8: En el almacenamiento del servidor he dejado el disco del sistema, de 50 GB, en el puerto SATA 0. Debajo se ven los tres discos que he añadido para la práctica.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.25.40.jpeg" alt="" height="342" width="600">
+
+
+
+Cap 9: Este es el primer disco de datos, de 20 GB, conectado al puerto SATA 1. Lo uso como uno de los dos discos del espejo.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.26.22.jpeg" alt="" height="344" width="600">
+
+
+
+Cap 10: El segundo disco de 20 GB está en el puerto SATA 2 y es la pareja del anterior para el volumen reflejado.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.27.14.jpeg" alt="" height="340" width="600">
+
+
+
+Cap 11: El tercer disco es de 10 GB, en el puerto SATA 3. Es el que luego monto como la carpeta C:\Shaders.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.27.53.jpeg" alt="" height="343" width="600">
+
+
 
 #### Resultado obtenido
 
@@ -140,7 +192,7 @@ No se describen errores durante la incorporación de los discos. La decisión de
 
 ***
 
-### A2. Volumen reflejado E: (Proyectos)
+### 1.2 — Volumen reflejado E: (Proyectos)
 
 #### Objetivo
 
@@ -168,10 +220,17 @@ date /t
 
 #### Capturas y evidencias
 
-* **Página 6, Cap. 12:** Administración de discos muestra el volumen reflejado `Proyectos (E:)`, de 15 GB, NTFS y estado correcto (_Healthy_). En cada disco quedan 4,98 GB sin asignar. En la parte superior se ve el hostname del servidor y la fecha.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 7, Cap. 13:** vista general de Administración de discos: Disco 0 básico con el sistema; discos 1 y 2 dinámicos con el espejo E:; Disco 3 básico con el volumen Shaders.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
+Cap 12: En Administración de discos se ve que el Disco 1 y el Disco 2 ya son dinámicos y forman el volumen reflejado Proyectos (E:), de 15 GB en NTFS. En cada disco quedan 4,98 GB sin asignar y el estado es correcto (Healthy). Arriba se ve el nombre del servidor y la fecha.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.28.48.jpeg" alt="" height="420" width="523">
+
+
+
+Cap 13: Vista general de Administración de discos. El Disco 0 sigue siendo básico con el sistema, los discos 1 y 2 son dinámicos con el espejo E: y el Disco 3 es básico con el volumen Shaders.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.29.36.jpeg" alt="" height="470" width="353">
+
+
 
 #### Resultado obtenido
 
@@ -183,7 +242,7 @@ No se documentan errores durante la creación del espejo. Se comprobó el estado
 
 ***
 
-### A3. Volumen simple montado en C:\Shaders
+### 1.3 — Volumen simple montado en C:\Shaders
 
 #### Objetivo
 
@@ -214,18 +273,41 @@ date /t
 
 #### Capturas y evidencias
 
-* **Página 8, Cap. 14:** Disco 3 básico con volumen `Shaders`, de 9,98 GB en NTFS y sin letra de unidad.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 9, Cap. 15:** ventana de cambio de letra y rutas; la única ruta asignada es `C:\Shaders`.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 9, Cap. 16:** captura directa de la misma ventana, donde se distingue la ruta `C:\Shaders`.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 10, Cap. 17:** Explorador de archivos; la carpeta Shaders aparece con un icono diferente porque es un punto de montaje.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 11, Cap. 18:** carpeta Shaders seleccionada y tamaño del volumen montado.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 11, Cap. 19:** acceso a `C:\Shaders` y creación del archivo de texto `hola`.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
+Cap 14: Aquí aparece el Disco 3, básico, con un volumen de 9,98 GB en NTFS llamado Shaders. No tiene letra de unidad.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.30.16.jpeg" alt="" height="420" width="527">
+
+
+
+Cap 15: En la opción de cambiar letra y rutas de acceso del volumen Shaders se ve que la única ruta asignada es C:\Shaders, sin ninguna letra.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.30.48.jpeg" alt="" height="470" width="353">
+
+
+
+Cap 16: La misma ventana en captura directa, donde se lee mejor la ruta C:\Shaders y los datos del volumen en la lista de arriba.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.31.16.jpeg" alt="" height="420" width="512">
+
+
+
+Cap 17: Entrando en el disco C: aparece la carpeta Shaders con un icono distinto al de las demás, porque en realidad es el punto de montaje del disco de 10 GB.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.31.56.jpeg" alt="" height="470" width="353">
+
+
+
+Cap 18: Otra vista de C: con la carpeta Shaders seleccionada, donde se ve el tamaño del volumen montado.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.32.28.jpeg" alt="" height="420" width="559">
+
+
+
+Cap 19: He entrado en C:\Shaders y he creado un archivo de texto llamado hola para comprobar que se puede escribir en el volumen.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.32.53.jpeg" alt="" height="269" width="600">
+
+
 
 #### Resultado obtenido
 
@@ -237,7 +319,7 @@ No se documentan errores en el montaje. La comprobación de la ruta desde la ven
 
 ***
 
-### A4. Usuarios, grupos y recurso compartido
+### 1.4 — Usuarios, grupos y recurso compartido
 
 #### Objetivo
 
@@ -322,56 +404,159 @@ net use
 
 #### Capturas y evidencias
 
-* **Página 12, Cap. 20:** comprobación conjunta del hostname, la fecha, la carpeta Animación y los miembros de los grupos: anim1 pertenece a animadores y dir1 a dirección.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 12, Cap. 21:** comprobación individual de los grupos con `net localgroup`.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 13, Cap. 22:** permisos del recurso compartido: animadores tiene Cambiar y Leer.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 13, Cap. 23:** permisos del recurso compartido: dirección tiene Leer.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 14, Cap. 24:** comprobación de permisos desde Administración de equipos para animadores.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 14, Cap. 25:** comprobación desde Administración de equipos para dirección.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 15, Cap. 26:** resultado de `net share Animación`, con la ruta `E:\Proyectos\Animación` y permisos CHANGE para animadores y READ para dirección.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 15, Cap. 27:** pestaña Seguridad; animadores tiene Modificar.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 16, Cap. 28:** dirección tiene Leer y ejecutar, listar contenido y Leer, sin Modificar ni Escribir.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 16, Cap. 29:** permisos avanzados; herencia desactivada y lista de grupos y permisos.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 17, Cap. 30:** CMD como anim1; `whoami` confirma la identidad y `dir` muestra el archivo creado.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 17, Cap. 31:** prueba como dir1; aparece _Access is denied_ al intentar crear un archivo, aunque puede listar la carpeta.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 18, Cap. 32:** desde el cliente (192.168.10.20), ping correcto al servidor y limpieza de conexiones con `net use * /delete`.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 19, Cap. 33:** solicitud de credenciales al acceder al recurso compartido.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 20, Cap. 34:** conexión con dir1; puede listar, pero al crear un archivo recibe Acceso denegado.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 20, Cap. 35:** desde el Explorador aparece el aviso de que se necesitan permisos para modificar la carpeta.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 21, Cap. 36:** repetición de la prueba con dir1 y cierre de la conexión con `net use * /delete`.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 22, Cap. 37:** usuario anim1 creado en el cliente con el mismo nombre que en el servidor.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 23, Cap. 38:** propiedades de anim1 en el cliente; contraseña configurada para que no expire.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 24, Cap. 39:** creación del usuario dir1 en el cliente.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 24, Cap. 40:** lista de usuarios del cliente donde aparecen anim1 y dir1.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 25, Cap. 41:** acceso desde el cliente a `\\192.168.10.10\Animación`; se ven los archivos de prueba.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 26, Cap. 42:** apertura del archivo `prueba_animadores`, que contiene el texto «Prueba correcta».\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 26, Cap. 43:** apertura del archivo `prueba_cliente_anim1`, creado desde el cliente.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 27, Cap. 44:** escritura de «hola» en el archivo; en la captura todavía aparece pendiente de guardar.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
+Cap 20: Con un solo comando he mostrado el nombre del servidor, la fecha, la carpeta que hay dentro de E:\Proyectos (Animación) y los miembros de los dos grupos. En animadores está anim1 y en dirección está dir1.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.33.42.jpeg" alt="" height="311" width="600">
+
+
+
+Cap 21: Comprobación de los dos grupos por separado con net localgroup: anim1 pertenece a animadores y dir1 a dirección.
+
+<figure><img src="../../../.gitbook/assets/image (4).png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/image (5).png" alt=""><figcaption></figcaption></figure>
+
+
+
+Cap 22: En los permisos de recurso compartido de Animación, el grupo animadores tiene permitido Cambiar y Leer.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.38.19.jpeg" alt="" height="420" width="558">
+
+
+
+Cap 23: En la misma ventana, el grupo dirección solo tiene permitido Leer.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.38.55.jpeg" alt="" height="420" width="555">
+
+
+
+Cap 24: He revisado lo mismo desde Administración de equipos, en Carpetas compartidas. Animadores mantiene Cambiar y Leer.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.39.35.jpeg" alt="" height="420" width="559">
+
+
+
+Cap 25: Y aquí dirección, también desde Administración de equipos, solo con Leer.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.40.03.jpeg" alt="" height="420" width="555">
+
+
+
+Cap 26: Con net share Animación se ve la ruta E:\Proyectos\Animación y los permisos: CHANGE para animadores y READ para dirección.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.40.36.jpeg" alt="" height="311" width="600">
+
+
+
+Cap 27: En la pestaña Seguridad, animadores tiene el permiso de Modificar, que incluye leer, ejecutar y escribir.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.41.08.jpeg" alt="" height="420" width="564">
+
+
+
+Cap 28: Dirección tiene lectura y ejecución, listar el contenido y leer. No tiene ni modificar ni escribir.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.41.32.jpeg" alt="" height="420" width="559">
+
+
+
+Cap 29: En la configuración avanzada se ve que la herencia está desactivada (el botón ofrece habilitarla) y que no aparece el grupo Users. Quedan CREATOR OWNER, SYSTEM y Administradores con control total, animadores con Modificar y dirección con lectura y ejecución.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.41.58.jpeg" alt="" height="420" width="559">
+
+
+
+Cap 30: He abierto un CMD como anim1 (lo confirmo con whoami), he creado el archivo prueba\_animadores.txt dentro de Animación y con dir se ve que se ha guardado.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.42.32.jpeg" alt="" height="313" width="600">
+
+
+
+Cap 31: He repetido la prueba como dir1. Al intentar crear un archivo me da Access is denied, pero sí puedo listar la carpeta y ver el archivo de animadores.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.43.13.jpeg" alt="" height="317" width="600">
+
+
+
+Cap 32: En el cliente (IP 192.168.10.20) he hecho ping al servidor y responde a los 4 paquetes. Después he ejecutado net use \* /delete para asegurarme de que no quedaba ninguna conexión abierta.
+
+<figure><img src="../../../.gitbook/assets/image (6).png" alt=""><figcaption></figcaption></figure>
+
+<figure><img src="../../../.gitbook/assets/image (8).png" alt=""><figcaption></figcaption></figure>
+
+
+
+Cap 33: Al intentar entrar en el recurso del servidor, el cliente me ha pedido las credenciales de red. Pasa porque la sesión que tengo abierta en el cliente es de un usuario que no existe en el servidor.
+
+<figure><img src="../../../.gitbook/assets/image (9).png" alt=""><figcaption></figcaption></figure>
+
+
+
+Cap 34: Me he conectado con net use indicando el usuario dir1. Puedo listar el contenido con dir, pero al intentar crear un archivo me sale Acceso denegado.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.47.50.jpeg" alt="" height="420" width="505">
+
+
+
+Cap 35: Desde el Explorador pasa lo mismo: al intentar hacer un cambio en la carpeta sale el aviso de que necesito permisos.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.48.23.jpeg" alt="" height="420" width="500">
+
+
+
+Cap 36: Se repite la comprobación de dir1 con Acceso denegado y al final cierro la conexión con net use \* /delete para poder entrar con otro usuario.
+
+<figure><img src="../../../.gitbook/assets/image (10).png" alt=""><figcaption></figcaption></figure>
+
+
+
+Cap 37: En Usuarios y grupos locales del cliente ya estaba creado anim1, con el mismo nombre que el usuario del servidor.
+
+<figure><img src="../../../.gitbook/assets/image (11).png" alt=""><figcaption></figcaption></figure>
+
+
+
+Cap 38: Propiedades de anim1 en el cliente. He dejado marcado que la contraseña no expire.
+
+<figure><img src="../../../.gitbook/assets/image (12).png" alt=""><figcaption></figcaption></figure>
+
+
+
+Cap 39: También he creado en el cliente el usuario dir1, con su contraseña.
+
+<figure><img src="../../../.gitbook/assets/image (13).png" alt=""><figcaption></figcaption></figure>
+
+
+
+Cap 40: La lista de usuarios del cliente ya muestra anim1 y dir1.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.54.27.jpeg" alt="" height="470" width="353">
+
+
+
+Cap 41: Desde el cliente he entrado en \\\192.168.10.10\Animación con el Explorador. Se ven el archivo de prueba de animadores y el de prueba del cliente.
+
+<figure><img src="../../../.gitbook/assets/image (14).png" alt=""><figcaption></figcaption></figure>
+
+
+
+Cap 42: He abierto prueba\_animadores desde el cliente y se lee el texto Prueba correcta, que escribí en el servidor.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.56.32.jpeg" alt="" height="420" width="501">
+
+
+
+Cap 43: He abierto el archivo prueba\_cliente\_anim1, creado desde el cliente, que todavía está vacío.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.57.04.jpeg" alt="" height="420" width="566">
+
+
+
+Cap 44: He escrito hola dentro del archivo. En la captura todavía aparece sin guardar (el asterisco del título).
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.57.32.jpeg" alt="" height="420" width="504">
+
+
 
 #### Resultado obtenido
 
@@ -395,7 +580,7 @@ Las pruebas confirman que anim1 puede crear y modificar archivos. dir1 puede con
 
 ***
 
-### A5. Cuota NTFS en E:
+### 1.5 — Cuota NTFS en E:
 
 #### Objetivo
 
@@ -438,24 +623,59 @@ robocopy
 
 #### Capturas y evidencias
 
-* **Página 28, Cap. 45:** propiedades de E:, pestaña Cuota; administración activada, denegación al superar el límite y valores de 5 GB con aviso a 4 GB.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 28, Cap. 46:** entrada de cuota específica para anim1, con límite de 5 GB y aviso a 4 GB.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 29, Cap. 47:** entrada de anim1 en estado correcto, con un consumo inicial de 2 KB.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 29, Cap. 48:** creación de archivos de prueba de 2,5 GB y 2 GB con fsutil y primeros intentos de copia.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 30, Cap. 49:** resultado de robocopy: se copia el archivo de 2,5 GB que faltaba y se omite el otro, sin errores en esa ejecución.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 30, Cap. 50:** en el servidor, anim1 ocupa 4,5 GB de los 5 GB (90 %) y el estado cambia a advertencia por haber superado los 4 GB.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 31, Cap. 51:** intento de copiar un archivo adicional de 1,5 GB; aparece ERROR 112, espacio en disco insuficiente.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 31, Cap. 52:** tras el intento, anim1 sigue ocupando 4,5 GB; el archivo de 1,5 GB no se ha copiado.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
-* **Página 32, Cap. 53:** tras retirar los archivos de prueba, anim1 vuelve a ocupar 2 KB.\
-  **\[COMENTARIO: insertar aquí esta captura.]**
+Cap 45: En las propiedades de E:, pestaña Cuota, he activado la administración de cuotas y la opción de denegar espacio al pasar el límite. El límite para usuarios nuevos es de 5 GB con aviso a los 4 GB.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.58.10.jpeg" alt="" height="420" width="554">
+
+
+
+Cap 46: He añadido una entrada de cuota para anim1 con límite de 5 GB y aviso a 4 GB.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.58.31.jpeg" alt="" height="299" width="600">
+
+
+
+Cap 47: La entrada de anim1 ya aparece en la lista, en estado correcto y usando solo 2 KB.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.59.00.jpeg" alt="" height="369" width="600">
+
+
+
+Cap 48: En el cliente he creado con fsutil dos archivos de prueba, uno de 2,5 GB y otro de 2 GB, en C:\Temp. Después he empezado a copiarlos a la unidad Z: con robocopy. Los primeros intentos con copy no llegaron a copiar nada.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 09.59.32.jpeg" alt="" height="312" width="600">
+
+
+
+Cap 49: Resultado de robocopy: copia el archivo de 2,5 GB que faltaba y omite el otro, sin errores.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 10.00.01.jpeg" alt="" height="316" width="600">
+
+
+
+Cap 50: En el servidor anim1 ya ocupa 4,5 GB de 5 GB (90 %) y el estado cambia a advertencia porque ha pasado los 4 GB.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 10.00.35.jpeg" alt="" height="370" width="600">
+
+
+
+Cap 51: He creado otro archivo de 1,5 GB y al copiarlo sale ERROR 112, espacio en disco insuficiente. Con ese archivo se superarían los 5 GB, así que la cuota lo bloquea.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 10.00.59.jpeg" alt="" height="311" width="600">
+
+
+
+Cap 52: Después del intento, anim1 sigue en 4,5 GB, o sea que el archivo de 1,5 GB no se ha copiado.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 10.01.28.jpeg" alt="" height="370" width="600">
+
+
+
+Cap 53: Al final, con los archivos de prueba ya fuera, anim1 vuelve a ocupar solo 2 KB.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 10.01.54.jpeg" alt="" height="372" width="600">
+
+
 
 #### Resultado obtenido
 
@@ -477,28 +697,6 @@ La cuota NTFS funciona correctamente:
 
 ***
 
-### Preguntas de la actividad
-
-#### 1. ¿Qué cambia al convertir un disco básico en dinámico?
-
-Un disco básico trabaja con particiones, que quedan dentro de un solo disco. Un disco dinámico trabaja con volúmenes y Windows guarda la información de estos en una base de datos propia, lo que permite crear volúmenes que usan varios discos (reflejado, seccionado o distribuido).
-
-En esta práctica solo se han convertido los dos discos de 20 GB porque son los que necesita el espejo. El de 10 GB se queda como básico porque para un volumen simple no hace falta. El inconveniente es que otros sistemas no suelen leer bien los discos dinámicos y volver a básico obliga a borrar los volúmenes.
-
-#### 2. ¿Por qué el volumen reflejado no sustituye a una copia de seguridad?
-
-Todo lo que se escribe en un disco se escribe a la vez en el otro. Si se rompe un disco, los datos siguen en el segundo, pero si se borra un archivo, se modifica mal o entra un virus, el cambio se aplica en los dos al momento. Además, los dos discos están en el mismo equipo. Para poder recuperar datos hace falta una copia aparte y con versiones anteriores.
-
-#### 3. ¿Cómo se combinan los permisos del recurso compartido y los permisos NTFS?
-
-En esta práctica se han configurado los dos tipos de permisos con el mismo criterio. Cuando se entra por red se aplican los dos y prevalece el más restrictivo.
-
-#### 4. ¿Por qué no pide credenciales un usuario del cliente con el mismo nombre y contraseña que uno del servidor?
-
-Como no hay Active Directory, cada equipo tiene sus propios usuarios. Si se inicia sesión en el cliente con un usuario que tiene el mismo nombre y la misma contraseña que uno del servidor, Windows envía esos datos automáticamente al conectarse (autenticación NTLM de paso). El servidor los compara con su usuario local, coinciden y deja entrar sin preguntar.
-
-***
-
 ### Resumen final de resultados
 
 | Elemento           | Configuración / resultado                                 |
@@ -517,7 +715,13 @@ Como no hay Active Directory, cada equipo tiene sus propios usuarios. Si se inic
 
 ### Evidencias: hostname y fecha
 
-Las capturas de la práctica deben permitir identificar el equipo y el momento de la comprobación. En el PDF original, la evidencia de preparación de la red de la **página 3 (Cap. 7)** muestra `hostname`, `date /t` e `ipconfig`; la de la **página 6 (Cap. 12)** muestra el hostname y la fecha junto al estado del volumen reflejado.
+Las capturas de la práctica deben permitir identificar el equipo y el momento de la comprobación. En el PDF original, la evidencia de preparación de la red muestra `hostname`, `date /t` e `ipconfig`; muestra el hostname y la fecha junto al estado del volumen reflejado.
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 10.02.48.jpeg" alt="" height="370" width="600">
+
+<img src="../../../.gitbook/assets/Pasted image 2026-12-30 10.03.12.jpeg" alt="" height="420" width="523">
+
+
 
 Para nuevas capturas de cada apartado, deja visible en CMD:
 
@@ -536,104 +740,32 @@ A continuación, realiza la operación o muestra la ventana de configuración co
 
 Definir la arquitectura y las decisiones técnicas para disponer de un entorno Windows que permita organizar el almacenamiento, compartir proyectos entre usuarios y preparar una solución de copias de seguridad. Este bloque describe la planificación y el diseño lógico; no debe confundirse con las tareas que ya se han ejecutado y demostrado en el bloque de implantación.
 
-### Requisitos y alcance
+{% file src="../../../.gitbook/assets/Disño conceptual.drawio" %}
 
-* Disponer de un servidor Windows Server 2022 para centralizar los datos y administrar los recursos compartidos.
-* Disponer de un equipo cliente Windows 10 para acceder a los recursos y validar los permisos desde otro equipo.
-* Preparar una máquina NAS con TrueNAS 13.0 como plataforma separada para el almacenamiento de copias.
-* Separar el almacenamiento del sistema operativo del almacenamiento de datos.
-* Mantener disponibilidad ante el fallo de un disco mediante un volumen reflejado.
-* Organizar los datos de trabajo en carpetas y controlar el acceso mediante usuarios, grupos y permisos.
-* Limitar el consumo de almacenamiento mediante cuotas NTFS.
-* Diseñar las copias de seguridad como una protección independiente del espejo de discos, con posibilidad de recuperar versiones anteriores.
-
-### Arquitectura lógica propuesta
-
-| Componente                          | Función dentro del diseño                                                                    |
-| ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| Servidor `BlancoFernandez-srv`      | Windows Server 2022; administra discos, carpetas, usuarios, grupos, permisos y cuotas.       |
-| Cliente `BlancoFernandez-cli`       | Windows 10; accede a los recursos compartidos y permite comprobar los permisos desde la red. |
-| NAS `BlancoFernandez-nas`           | TrueNAS 13.0; equipo separado previsto para almacenar copias de seguridad.                   |
-| Red interna `intnet`                | Red privada de laboratorio para la comunicación entre las máquinas.                          |
-| Adaptador puente del servidor y NAS | Conectividad adicional con la red externa del laboratorio.                                   |
-
-### Diseño de red
-
-La red interna del laboratorio utiliza el segmento 192.168.10.0/24. En la implantación se documentan las direcciones 192.168.10.10 para el servidor y 192.168.10.20 para el cliente. El servidor dispone además de una interfaz puente con dirección 192.168.1.44.
-
-```
-                   Red externa / LAN
-                         |
-                  Adaptador puente
-                         |
-              +----------------------+
-              | Servidor Windows     |
-              | BlancoFernandez-srv  |
-              | 192.168.1.44         |
-              | 192.168.10.10        |
-              +----------+-----------+
-                         |
-                  Red interna intnet
-                         |
-             +-----------+-----------+
-             |                       |
-     +-------+--------+      +-------+--------+
-     | Cliente Windows|      | NAS TrueNAS     |
-     | BlancoFernandez-cli    | BlancoFernandez-nas
-     | 192.168.10.20  |      | IP no indicada |
-     +----------------+      +----------------+
-```
-
-> La dirección IP de la NAS no aparece especificada en la documentación de esta entrega; debe asignarse y documentarse durante su configuración.
-
-### Diseño del almacenamiento
-
-| Recurso      | Diseño previsto           | Finalidad                                          |
-| ------------ | ------------------------- | -------------------------------------------------- |
-| Disco 0      | 50 GB, básico             | Sistema operativo Windows Server 2022.             |
-| Discos 1 y 2 | 20 GB cada uno, dinámicos | Volumen reflejado `Proyectos (E:)` en NTFS.        |
-| Disco 3      | 10 GB, básico             | Volumen simple `Shaders`, montado en `C:\Shaders`. |
-| NAS          | Almacenamiento separado   | Destino previsto para las copias de seguridad.     |
-
-El espejo mejora la disponibilidad ante el fallo físico de uno de los discos, pero no sustituye una copia de seguridad: una eliminación accidental, corrupción o infección puede replicarse en ambos discos.
-
-### Diseño de usuarios, grupos y permisos
-
-Se definen dos perfiles de acceso para la carpeta compartida `E:\Proyectos\Animación`:
-
-| Grupo      | Usuario | Permisos previstos                                         |
-| ---------- | ------- | ---------------------------------------------------------- |
-| animadores | anim1   | Cambiar/Leer en el recurso compartido y Modificar en NTFS. |
-| dirección  | dir1    | Leer en el recurso compartido y Leer y ejecutar en NTFS.   |
-
-Al acceder por red se aplican los permisos del recurso compartido y los permisos NTFS; prevalece la combinación más restrictiva.
-
-### Diseño de cuotas
-
-Se establece como política de almacenamiento una cuota de 5 GB por usuario, con aviso al alcanzar 4 GB. El objetivo es advertir antes de llegar al límite y evitar que un usuario consuma más espacio del asignado.
-
-### Diseño conceptual de las copias de seguridad
-
-**\[COMENTARIO: insertar aquí el esquema gráfico del servidor, el cliente y la NAS, indicando discos, particiones, volúmenes, tamaños, puntos de montaje y sistemas de ficheros.]**
-
-La NAS se plantea como destino separado del servidor para mantener copias independientes del volumen reflejado. La política debe concretarse en la siguiente fase de configuración:
-
-1. Identificar las carpetas y datos que se deben proteger, empezando por `E:\Proyectos\Animación`.
-2. Definir una programación de copias periódicas y una retención de varias versiones.
-3. Almacenar las copias en la NAS, separadas de los discos que contienen los datos originales.
-4. Restringir el acceso al repositorio de copias a las cuentas administrativas necesarias.
-5. Registrar fecha, resultado y posibles errores de cada ejecución.
-6. Realizar una prueba de restauración para verificar que los datos pueden recuperarse.
-
-> **Estado:** la documentación de esta entrega acredita la preparación de la máquina NAS, pero no muestra todavía la configuración de tareas, programación ni restauración de copias. Esos pasos deberán documentarse cuando se implanten.
-
-### Resultado esperado del diseño
-
-* Arquitectura de laboratorio definida con servidor, cliente y NAS.
-* Almacenamiento del sistema separado del almacenamiento de datos.
-* Volumen reflejado para los proyectos y volumen simple montado para Shaders.
-* Acceso a los recursos organizado mediante grupos y permisos.
-* Cuotas para controlar el consumo.
-* NAS prevista como destino externo para copias, con programación, retención y pruebas de restauración pendientes de concretar.
+<figure><img src="../../../.gitbook/assets/image (15).png" alt=""><figcaption></figcaption></figure>
 
 ***
+
+## BLOQUE 3 — Preguntas de la actividad
+
+##### 3.1 — ¿Qué cambia al convertir un disco básico en dinámico?
+
+Un disco básico trabaja con particiones, que quedan dentro de un solo disco. Un disco dinámico trabaja con volúmenes y Windows guarda la información de estos en una base de datos propia, lo que permite crear volúmenes que usan varios discos (reflejado, seccionado o distribuido). En esta práctica solo se han convertido los dos discos de 20 GB porque son los que necesita el espejo. El de 10 GB se queda como básico porque para un volumen simple no hace falta. El inconveniente es que otros sistemas no suelen leer bien los discos dinámicos y volver a básico obliga a borrar los volúmenes.
+
+​
+
+##### 3.2 —  ¿Por qué el volumen reflejado no sustituye a una copia de seguridad?
+
+Todo lo que se escribe en un disco se escribe a la vez en el otro. Si se rompe un disco, los datos siguen en el segundo, pero si se borra un archivo, se modifica mal o entra un virus, el cambio se aplica en los dos al momento. Además, los dos discos están en el mismo equipo. Para poder recuperar datos hace falta una copia aparte y con versiones anteriores.
+
+​
+
+##### 3.3 —  ¿Cómo se combinan los permisos del recurso compartido y los permisos NTFS?
+
+En esta práctica se han configurado los dos tipos de permisos con el mismo criterio. Cuando se entra por red se aplican los dos y prevalece el más restrictivo.
+
+​
+
+##### 3.4 — ¿Por qué no pide credenciales un usuario del cliente con el mismo nombre y contraseña que uno del servidor?
+
+Como no hay Active Directory, cada equipo tiene sus propios usuarios. Si se inicia sesión en el cliente con un usuario que tiene el mismo nombre y la misma contraseña que uno del servidor, Windows envía esos datos automáticamente al conectarse (autenticación NTLM de paso). El servidor los compara con su usuario local, coinciden y deja entrar sin preguntar.

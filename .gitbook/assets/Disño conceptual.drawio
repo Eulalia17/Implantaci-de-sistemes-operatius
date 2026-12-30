@@ -1,0 +1,150 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="NexusConceptual2026" name="Diseño conceptual">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Diseño y almacenamiento - Proyecto NEXUS Studio&#10;Red interna: intnet (192.168.10.0/24)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="340" y="20" width="440" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="Leyenda&#10;• Borde continuo: implantado (Entrega 1)&#10;• Borde discontinuo: previsto Entrega 2&#10;• Línea punteada: punto de montaje" style="rounded=1;whiteSpace=wrap;html=1;align=left;spacingLeft=10;fillColor=#f5f5f5;strokeColor=#999999;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="14" width="340" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- BlancoFernandez-srv -->
+        <mxCell id="srv" value="BlancoFernandez-srv (Windows Server 2022)&#10;IP: 192.168.10.10 (intnet) | 192.168.1.44 (Puente) | RAM: 4 GB | MBR" style="swimlane;startSize=46;fillColor=#e8f4f8;strokeColor=#6c8ebf;html=1;rounded=1;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="120" width="380" height="630" as="geometry" />
+        </mxCell>
+
+        <mxCell id="srv_d0" value="Disco 0 (SATA 0 · Básico · 50,00 GB)&#10;• System Reserved: 100 MB (NTFS)&#10;• Sistema C: 49,39 GB (NTFS)&#10;• Recuperación: 524 MB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="srv">
+          <mxGeometry x="18" y="64" width="344" height="82" as="geometry" />
+        </mxCell>
+
+        <mxCell id="srv_d12" value="Discos 1 y 2 (SATA 1 y 2 · Dinámicos · 2 × 20,00 GB)&#10;• Volumen reflejado (Mirror): Proyectos (E:) · 15,00 GB NTFS&#10;• Sin asignar: 4,98 GB por disco&#10;• Cuota NTFS (anim1): aviso 4 GB / límite 5 GB" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="srv">
+          <mxGeometry x="18" y="172" width="344" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="srv_share" value="Recurso compartido SMB&#10;\\BlancoFernandez-srv\Animación (E:\Proyectos\Animación)&#10;animadores (anim1): Modificar | dirección (dir1): Solo lectura&#10;(Herencia de Users desactivada)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="srv">
+          <mxGeometry x="18" y="290" width="344" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="srv_d3" value="Disco 3 (SATA 3 · Básico · 10,00 GB)&#10;• Volumen simple: Shaders · 9,98 GB NTFS&#10;• Sin letra de unidad asignada" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="srv">
+          <mxGeometry x="18" y="410" width="344" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="srv_mount" value="Punto de montaje en C:\Shaders" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;fontSize=11;" vertex="1" parent="srv">
+          <mxGeometry x="18" y="510" width="344" height="46" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_srv_1" edge="1" parent="srv" source="srv_d12" target="srv_share" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_srv_2" edge="1" parent="srv" source="srv_d3" target="srv_mount" style="edgeStyle=orthogonalEdgeStyle;dashed=1;dashPattern=2 3;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- BlancoFernandez-cli -->
+        <mxCell id="cli" value="BlancoFernandez-cli (Windows 10 Pro)&#10;IP: 192.168.10.20 (intnet) | RAM: 4 GB" style="swimlane;startSize=46;fillColor=#fff0e6;strokeColor=#d79b00;html=1;rounded=1;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="435" y="120" width="320" height="630" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cli_d0" value="Disco 0 (SATA 0 · Básico · 50,00 GB)&#10;• Sistema C: (NTFS · Win10 22H2)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d79b00;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="cli">
+          <mxGeometry x="18" y="64" width="284" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cli_smb" value="Acceso SMB (anim1 / dir1)&#10;Conexión a \\BlancoFernandez-srv\Animación&#10;(192.168.10.10)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="cli">
+          <mxGeometry x="18" y="290" width="284" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_cli_1" edge="1" parent="cli" source="cli_d0" target="cli_smb" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- BlancoFernandez-nas -->
+        <mxCell id="nas" value="BlancoFernandez-nas (TrueNAS 13.0)&#10;RAM: 4 GB (enunciado: 8 GB SCALE) | intnet + Puente" style="swimlane;startSize=46;fillColor=#e8f5e9;strokeColor=#82b366;html=1;rounded=1;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="790" y="120" width="370" height="630" as="geometry" />
+        </mxCell>
+
+        <mxCell id="nas_boot" value="Disco sistema (IDE 0 · 2,00 GB)&#10;• Arranque TrueNAS 13.0 (FreeBSD 64-bit)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;align=left;spacingLeft=8;fontSize=11;" vertex="1" parent="nas">
+          <mxGeometry x="18" y="64" width="334" height="68" as="geometry" />
+        </mxCell>
+
+        <mxCell id="nas_plan" value="Previsto Entrega 2" style="swimlane;startSize=26;dashed=1;fillColor=#fafafa;strokeColor=#b85450;fontColor=#b85450;html=1;rounded=1;" vertex="1" parent="nas">
+          <mxGeometry x="18" y="160" width="334" height="360" as="geometry" />
+        </mxCell>
+
+        <mxCell id="nas_disks" value="2 × Discos de datos (20,00 GB c/u)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=11;" vertex="1" parent="nas_plan">
+          <mxGeometry x="22" y="42" width="290" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="nas_pool" value="Pool mirror tank (ZFS)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;fontSize=11;" vertex="1" parent="nas_plan">
+          <mxGeometry x="22" y="122" width="290" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="nas_ds1" value="Dataset backups&#10;/mnt/tank/backups" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=11;" vertex="1" parent="nas_plan">
+          <mxGeometry x="22" y="202" width="290" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="nas_ds2" value="Subdataset nexus-srv&#10;/mnt/tank/backups/nexus-srv" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#b85450;fontSize=11;" vertex="1" parent="nas_plan">
+          <mxGeometry x="22" y="284" width="290" height="52" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_nas_1" edge="1" parent="nas_plan" source="nas_disks" target="nas_pool" style="edgeStyle=orthogonalEdgeStyle;dashed=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_nas_2" edge="1" parent="nas_plan" source="nas_pool" target="nas_ds1" style="edgeStyle=orthogonalEdgeStyle;dashed=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_nas_3" edge="1" parent="nas_plan" source="nas_ds1" target="nas_ds2" style="edgeStyle=orthogonalEdgeStyle;dashed=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Conexiones globales -->
+        <mxCell id="e_top_srv" edge="1" parent="1" source="title" target="srv" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="48" />
+              <mxPoint x="210" y="98" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_top_cli" edge="1" parent="1" source="title" target="cli" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_top_nas" edge="1" parent="1" source="title" target="nas" style="edgeStyle=orthogonalEdgeStyle;html=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="975" y="48" />
+              <mxPoint x="975" y="98" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e_smb" value="SMB" edge="1" parent="1" source="cli_smb" target="srv_share" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#82b366;strokeWidth=2;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_backup" value="Copia de seguridad prevista (Entrega 2)" edge="1" parent="1" source="srv_share" target="nas_ds2" style="edgeStyle=orthogonalEdgeStyle;dashed=1;strokeColor=#b85450;fontColor=#b85450;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="800" />
+              <mxPoint x="975" y="800" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Justificaciones técnicas -->
+        <mxCell id="just" value="Justificaciones técnicas" style="swimlane;startSize=32;fillColor=#f5f5f5;strokeColor=#666666;html=1;rounded=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="845" width="1140" height="265" as="geometry" />
+        </mxCell>
+
+        <mxCell id="j_fs" value="Sistemas de archivos: NTFS frente a ReFS, FAT32, ext4 y ZFS&#10;• NTFS (elegido en srv): permisos ACL, cuotas por usuario, montaje en carpeta y arranque nativo.&#10;• ReFS: integridad avanzada, pero no permite arrancar Windows ni cuotas NTFS clásicas.&#10;• FAT32: sin permisos/cuotas y límite de 4 GB por archivo (inviable para animación).&#10;• ext4: nativo de Linux; sin soporte nativo completo ni permisos NTFS en Windows.&#10;• ZFS (elegido en nas): checksums, snapshots y pools RAID por software; no nativo en Windows." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;spacingLeft=10;spacingTop=8;fontSize=11;" vertex="1" parent="just">
+          <mxGeometry x="20" y="46" width="560" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="j_pt" value="Esquema de particiones: MBR frente a GPT&#10;• MBR (capturas srv): límite de 2 TB, máx. 4 particiones primarias y tabla sin copia&#10;  (se aprecia por la partición System Reserved de 100 MB en C:).&#10;• GPT (recomendado en producción): supera 2 TB, hasta 128 particiones en Windows,&#10;  arranque UEFI y tabla redundante con verificación CRC32." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;align=left;spacingLeft=10;spacingTop=8;fontSize=11;" vertex="1" parent="just">
+          <mxGeometry x="600" y="46" width="520" height="200" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
